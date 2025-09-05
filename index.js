@@ -27,7 +27,6 @@ app.post("/comment_post", (req, res) => {
   if (!selected_text || !comment) {
     return res.status(400).json({ error: "Selected text and comment are required" });
   }
-
   db.run(
     "INSERT INTO comments (selected_text, comment) VALUES (?, ?)",
     [selected_text, comment],
@@ -39,11 +38,18 @@ app.post("/comment_post", (req, res) => {
 });
 
 // GET - Fetch all comments
-
 app.get("/comment_get", (req, res) => {
   db.all("SELECT * FROM comments ORDER BY id DESC", [], (err, rows) => {
     if (err) return res.status(500).json({ error: err.message });
     res.json(rows);
+  });
+});
+
+// DELETE - Clear all comments
+app.delete("/comment_clear", (req, res) => {
+  db.run("DELETE FROM comments", [], function (err) {
+    if (err) return res.status(500).json({ error: err.message });
+    res.json({ success: true, message: "All comments deleted" });
   });
 });
 
